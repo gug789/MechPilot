@@ -1,0 +1,1 @@
+"""MechPilot local MCP add-on (SPEC §9). Main product line stays frozen elsewhere."""

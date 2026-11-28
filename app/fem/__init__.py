@@ -1,0 +1,1 @@
+"""FEM package: structured hex mesh + solver (P4), analytic Euler-Bernoulli solutions. Units: mm, N, MPa."""

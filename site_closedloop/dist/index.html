@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MechPilot 机械设计副驾：Python 内核、自研 Hex8 有限元与 three.js 前端的参数化建模、判据自愈和可下载成品证据。">
+  <title>MechPilot · Python 内核与自研 Hex8 机械设计副驾</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="MechPilot 首页">
+      <span class="brand-mark">M</span>
+      <span>MechPilot<span class="brand-sub">机械设计副驾</span></span>
+    </a>
+    <nav aria-label="主导航">
+      <a href="#flow">闭环</a>
+      <a href="#evidence">实证</a>
+      <a href="#selftest">自测</a>
+      <a href="#downloads">成品</a>
+      <a href="#run">本地复现</a>
+    </nav>
+    <span class="verified-pill"><i></i> PYTHON · HEX8 · THREE.JS</span>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="hero-copy">
+        <p class="eyebrow">PYTHON KERNEL · HEX8 FEM · THREE.JS FRONTEND</p>
+        <h1>一句话需求。<br><span>自研有限元。</span><br>可下载的机械成品。</h1>
+        <p class="hero-desc">MechPilot 以 Python 内核完成参数化建模、判据自愈、自研 Hex8 有限元与 STEP / STL / DXF 导出，three.js 前端提供实时几何、selfcheck、AUTO TUNE 和 ABOUT 验证界面。</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#evidence">看真实跑通证据</a>
+          <a class="btn ghost" href="artifacts/part.step" download>下载 STEP 成品</a>
+        </div>
+        <div class="hero-metrics">
+          <div><strong id="metric-selftest">—</strong><span>内核自测通过</span></div>
+          <div><strong>3</strong><span>技术层级</span></div>
+          <div><strong>≤5%</strong><span>FEM 交叉验证门</span></div>
+          <div><strong>3</strong><span>可交互零件族</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="L 型支架等轴测示意">
+        <div class="visual-glow"></div>
+        <svg viewBox="0 0 420 360" role="img" aria-label="L 型支架与 500 N 载荷示意">
+          <defs>
+            <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4ee1c1"/>
+              <stop offset="1" stop-color="#168a83"/>
+            </linearGradient>
+            <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#203446"/>
+              <stop offset="1" stop-color="#0d1824"/>
+            </linearGradient>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L6,3 z" fill="#f4b860"/>
+            </marker>
+          </defs>
+          <path d="M62 186 L226 219 L170 253 L6 220 Z" fill="url(#base)" stroke="#4ee1c1" stroke-opacity=".35"/>
+          <path d="M6 220 L170 253 L170 285 L6 252 Z" fill="#101d29" stroke="#4ee1c1" stroke-opacity=".22"/>
+          <path d="M170 253 L226 219 L226 251 L170 285 Z" fill="#0b141e" stroke="#4ee1c1" stroke-opacity=".22"/>
+          <path d="M6 220 L170 253 L170 102 L6 69 Z" fill="url(#plate)" fill-opacity=".92"/>
+          <path d="M170 253 L226 219 L226 68 L170 102 Z" fill="#11635f" stroke="#4ee1c1" stroke-opacity=".4"/>
+          <path d="M170 102 L226 68 L226 52 L170 86 Z" fill="#78f0d6" fill-opacity=".65"/>
+          <line x1="198" y1="82" x2="198" y2="156" stroke="#f4b860" stroke-width="3" marker-end="url(#arrow)"/>
+          <text x="215" y="116" fill="#f4b860" font-size="18" font-family="monospace">500 N</text>
+          <text x="30" y="132" fill="#dffcf5" font-size="17" font-family="monospace">H = 80</text>
+          <text x="60" y="274" fill="#a9bacb" font-size="15" font-family="monospace">L_base = 100</text>
+          <text x="205" y="184" fill="#dffcf5" font-size="14" font-family="monospace">t = 6.60</text>
+          <circle cx="171" cy="103" r="4" fill="#f4b860"/>
+          <text x="186" y="101" fill="#a9bacb" font-size="12" font-family="monospace">FEM probe</text>
+        </svg>
+        <div class="floating-card pass-card"><span>最终判定</span><strong>PASS</strong><small>安全系数 2.5591</small></div>
+        <div class="floating-card mass-card"><span>最终板厚</span><strong>6.60 <em>mm</em></strong><small>质量 0.5392 kg</small></div>
+      </div>
+    </section>
+
+    <aside class="cloud-note section-shell">
+      <span class="note-icon">i</span>
+      <div><strong>云端是静态实证展示页；数值与交互在本机复现。</strong><br>Python 内核负责建模、判据与自研 Hex8 求解，three.js 前端展示几何和验证过程。下方数字与文件来自可复现运行，不是演示模拟器。</div>
+    </aside>
+
+    <section class="section-shell section-block" id="flow">
+      <div class="section-head">
+        <div><p class="eyebrow">THE LOOP</p><h2>从需求到成品，每一段都有状态</h2></div>
+        <span class="section-tag">PASS / REPAIR / FAIL / SKIPPED_DECLARED</span>
+      </div>
+      <div class="pipeline">
+        <article><b>01</b><h3>自然语言</h3><p>一句话输入需求与判据</p><span>INPUT</span></article>
+        <article><b>02</b><h3>规则解析</h3><p>族、参数、材料、载荷</p><span>DETERMINISTIC</span></article>
+        <article><b>03</b><h3>参数化建模</h3><p>实体、圆角、拓扑门</p><span>L1–L3</span></article>
+        <article><b>04</b><h3>判定 + 自愈</h3><p>圆角减半、自动调参</p><span>BOUNDED</span></article>
+        <article><b>05</b><h3>FEM 交叉</h3><p>Hex8 + 解析值 ≤5%</p><span>GATED</span></article>
+        <article><b>06</b><h3>导出证据包</h3><p>STEP / STL / DXF / SHA</p><span>HASHED</span></article>
+        <article><b>07</b><h3>三层技术栈</h3><p>Python / Hex8 / three.js</p><span>FACT STACK</span></article>
+        <article class="accent"><b>08</b><h3>成品交付</h3><p>模型、工程图、日志</p><span>DOWNLOAD</span></article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="evidence">
+      <div class="section-head">
+        <div><p class="eyebrow">RUN EVIDENCE</p><h2>同一次运行，不挑好看的结果</h2></div>
+        <div class="tabs" role="tablist" aria-label="证据类型">
+          <button class="tab active" data-tab="demo" role="tab" aria-selected="true">黄金闭环</button>
+          <button class="tab" data-tab="fail" role="tab" aria-selected="false">诚实 FAIL</button>
+        </div>
+      </div>
+
+      <div id="demo-panel" role="tabpanel">
+        <div class="run-banner">
+          <div><span class="run-id" id="run-id">loading</span><span class="status-badge" id="run-status">loading</span></div>
+          <span id="run-stamp">2026-11-25 · 本机实测</span>
+        </div>
+
+        <div class="evidence-grid">
+          <article class="card input-card">
+            <p class="card-kicker">输入需求</p>
+            <blockquote>做一个 80×60×3 的 Q235 L 型支架，底座长 100，承受 500 N 载荷，安全系数 1.5，挠度不超过 0.32 mm，质量不超过 1 kg</blockquote>
+            <div class="param-row" id="final-params"></div>
+            <p class="muted">圆角半径未写明 → 推断项 <code>fillet_r</code>，并用有界自愈收敛。</p>
+          </article>
+          <article class="card verdict-card">
+            <p class="card-kicker">最终判定</p>
+            <div class="verdict-list" id="verdicts"></div>
+          </article>
+        </div>
+
+        <div class="evidence-grid two-one">
+          <article class="card">
+            <div class="card-title"><h3>阶段时间线</h3><span>loop_log.jsonl</span></div>
+            <div class="timeline" id="timeline"></div>
+          </article>
+          <article class="card">
+            <div class="card-title"><h3>auto_tune 调参轨迹</h3><span>max_iter = 6</span></div>
+            <div class="tune-track" id="tune-track"></div>
+            <div class="heal-note">
+              <strong>几何自愈</strong>
+              <p>fillet_r 5 → 2.5 → 1.25 mm<br>两次超上限减半，第三次建模通过。</p>
+            </div>
+            <p class="muted">最终实体先复查，再进入 FEM；不是只优化数值。</p>
+          </article>
+        </div>
+
+        <article class="card cross-card">
+          <div class="card-title"><h3>自研 Hex8 交叉验证</h3><span>门：位移偏差 ≤ 5%</span></div>
+          <div class="cross-grid">
+            <div class="cross-item">
+              <p class="cross-label">Python 自研 Hex8</p>
+              <strong id="kernel-delta">0.837393 <small>mm</small></strong>
+              <p>解析 <span id="kernel-ana">0.864512</span> mm</p>
+              <span class="dev-badge" id="kernel-dev">偏差 3.137%</span>
+            </div>
+          </div>
+          <div class="reference-box">
+            <strong>已知边界，不参与门控</strong>
+            <p>宽板 b/t = 8 的反挠曲约束使简支梁基准产生 5.740% 偏差，系统按超过 5% 阈值如实判为 FAIL；该行不参与收敛判定。三档悬臂梁网格与 20 点全段交叉检查仍由 Python 内核逐项复算。</p>
+          </div>
+        </article>
+
+        <div class="leg-grid">
+          <article class="card leg-card">
+            <div class="leg-head"><span class="leg-logo core">PY</span><h3>Python 内核</h3><span class="status-badge">CORE</span></div>
+            <dl><div><dt>建模</dt><dd>build123d</dd></div><div><dt>导出</dt><dd>STEP / STL / DXF</dd></div><div><dt>判据</dt><dd>PASS / FAIL</dd></div></dl>
+            <p class="muted">规则解析、参数化实体、几何门、判据与有界自愈均在 Python 内核完成。</p>
+          </article>
+          <article class="card leg-card">
+            <div class="leg-head"><span class="leg-logo fem">H8</span><h3>自研 Hex8</h3><span class="status-badge">SOLVER</span></div>
+            <dl><div><dt>网格</dt><dd>三档加密</dd></div><div><dt>校验</dt><dd>解析 + 20 点</dd></div><div><dt>门控</dt><dd>≤5%</dd></div></dl>
+            <p class="muted">有限元位移、收敛趋势与最密档偏差由自研六面体单元求解器逐轮计算。</p>
+          </article>
+          <article class="card leg-card">
+            <div class="leg-head"><span class="leg-logo ui">JS</span><h3>three.js 前端</h3><span class="status-badge">INTERACTIVE</span></div>
+            <dl><div><dt>零件族</dt><dd>plate / beam / bracket</dd></div><div><dt>验证</dt><dd>selfcheck / ABOUT</dd></div><div><dt>演示</dt><dd>AUTO TUNE</dd></div></dl>
+            <p class="muted">实时生成几何、显示参数哈希，并回放 Python 内核预计算的五轮调参轨迹。</p>
+          </article>
+        </div>
+
+        <article class="card limitation-card">
+          <div class="card-title"><h3>声明限制</h3><span>不软化、不隐藏</span></div>
+          <div id="limitations"></div>
+        </article>
+
+        <figure class="shot-card">
+          <img src="assets/python_hex8_threejs.png" alt="MechPilot three.js 前端 selfcheck 与 ABOUT 验证界面">
+          <figcaption><span>three.js 前端 · selfcheck 三行与 ABOUT 验证链</span><a href="assets/python_hex8_threejs.png" target="_blank" rel="noopener">查看原图</a></figcaption>
+        </figure>
+      </div>
+
+      <div id="fail-panel" role="tabpanel" hidden>
+        <div class="run-banner fail-banner">
+          <div><span class="run-id">无族关键词输入</span><span class="status-badge danger">FAIL</span></div>
+          <span>预期行为：首阶段停止，不伪造模型</span>
+        </div>
+        <div class="fail-copy">
+          <h3>“帮我做一个好看的东西”</h3>
+          <p>系统明确返回：材料未说明，暂按 Q235；未找到可支持的结构族关键词。闭环停在解析阶段，不生成假零件，不把失败包装成“参考结果”。</p>
+          <div class="fail-rules">
+            <span>解析 FAIL</span><span>不进入建模</span><span>不生成模型</span><span>写日志</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="selftest">
+      <div class="section-head">
+        <div><p class="eyebrow">ACCEPTANCE</p><h2>Python 内核自测</h2></div>
+        <div class="big-score"><strong id="selftest-score">—</strong><span id="selftest-state">loading</span></div>
+      </div>
+      <div class="selftest-grid">
+        <article class="card">
+          <div class="table-wrap"><table><thead><tr><th>阶段</th><th>用例</th><th>结果</th><th>证据</th></tr></thead><tbody id="selftest-rows"></tbody></table></div>
+          <a class="text-link" href="artifacts/selftest.txt" download>下载原始自测输出</a>
+        </article>
+        <article class="card theory-card">
+          <p class="card-kicker">独立理论 / 量纲复核</p>
+          <h3>不是打印出来的 PASS</h3>
+          <div class="formula">δ = PL³ / (3EI)<br>σ<sub>mid</sub> = P(L/2) / (I/(h/2))</div>
+          <p>L = 80 mm，b = 20 mm，h = 6.6 mm，P = 500 N，E = 206000 MPa，ν = 0.30。</p>
+          <p>I = bh³/12 = <strong>479.16 mm⁴</strong><br>δ = <strong>0.864512 mm</strong><br>σ<sub>mid</sub> = <strong>137.741 MPa</strong></p>
+          <p>自研 Hex8 窄试样实测位移 0.837393 mm，对解析 0.864512 mm 的偏差为 3.137%，通过 ≤5% 位移门。</p>
+          <p>宽板 b/t = 8 的简支梁基准偏差 5.740%，超过阈值，系统如实判为 FAIL；该参考行不参与判定。</p>
+          <span class="theory-foot">单位：mm / N / MPa</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="downloads">
+      <div class="section-head">
+        <div><p class="eyebrow">DELIVERABLES</p><h2>成品与原始证据，直接下载</h2></div>
+        <span class="section-tag">SHA256 见 manifest.json</span>
+      </div>
+      <div class="download-grid" id="download-grid"></div>
+    </section>
+
+    <section class="section-shell section-block run-section" id="run">
+      <div class="run-copy">
+        <p class="eyebrow">RUN IT LOCALLY</p>
+        <h2>云端看证据，本机跑内核与前端</h2>
+        <p>安装 Python 内核依赖后运行自测；three.js 前端独立启动，用于查看几何、selfcheck、AUTO TUNE 与 ABOUT。</p>
+        <div class="run-facts"><span><b>Python</b>建模与 Hex8 求解</span><span><b>three.js</b>实时几何前端</span><span><b>Q235</b>演示材料</span></div>
+      </div>
+      <div class="terminal-card">
+        <div class="terminal-head"><span></span><span></span><span></span><b>PowerShell / Bash</b><button id="copy-cmd" type="button">复制</button></div>
+        <pre id="run-commands"><code>python -m app.selftest
+npm --prefix site run dev</code></pre>
+        <p>前端地址以 Vite 输出为准，默认 <code>http://127.0.0.1:5173</code></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer section-shell">
+    <div><strong>MechPilot</strong><span>机械设计副驾 · Qoder 高校创造力大赛 StudyHack</span></div>
+    <div class="footer-meta"><span>证据日期 2026-11-25</span><span>mm / N / MPa / kg</span><span>不过即 FAIL · 缺组件 SKIPPED_DECLARED</span></div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

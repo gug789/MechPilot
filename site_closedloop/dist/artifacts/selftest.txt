@@ -1,0 +1,53 @@
+raw_volume=45912.12404052561
+com=(-5.546650733728601e-16, 5.942840071852072e-17, 5.0)
+raw_deltas=[0.6790610117976027, 0.7466662553187879, 0.7661370102441893]
+P6 history:
+  iter=0 t=3 L_base=100 H=80 W=60 mass=0.2505 kg all_pass=False | initial eval
+  iter=1 t=3.9 L_base=100 H=80 W=60 mass=0.3239 kg all_pass=False | grow t to 3.9 for stiffness (severity 9.59, step 0.9)
+  iter=2 t=5.7 L_base=100 H=80 W=60 mass=0.4683 kg all_pass=False | grow t to 5.7 for stiffness (severity 4.36, step 1.8)
+  iter=3 t=7.5 L_base=100 H=80 W=60 mass=0.6098 kg all_pass=True | grow t to 7.5 for stiffness (severity 1.4, step 1.8)
+  iter=4 t=6.6 L_base=100 H=80 W=60 mass=0.5394 kg all_pass=True | shrink t to 6.6 (least sensitive, mass down); converged (no further mass reduction)
+Phase      Case                     Result Detail
+P1 建模      plate 80x60x10 r3        PASS   vol=45912.12 mm3 (rel err 0.0000%)
+P1 校验      w=5 -> ParamError        PASS   parameter 'w'=5 out of range [10, 1000]
+P1 导出      plate.step               PASS   45179 bytes
+P1 导出      plate.stl                PASS   127884 bytes
+P1 导出      plate.dxf                PASS   38011 bytes
+P2 L1      plate                    PASS   vol=45912.12 solids=1 bbox=[80.0, 60.0, 10.0] com=[-5.546650733728601e-16, 5.942840071852072e-17, 5.0]
+P2 L2      plate                    PASS   genus=4 holes=4 chi_mesh=-6 watertight=True brep_vef=(24, 36, 14)(诊断)
+P2 L3      plate                    PASS   mismatch=0.000% (2.4s, n=8000)
+P2 往返      STEP/STL/DXF             PASS   STEP rel=1.585e-15 STL rel=1.567e-05 DXF=4xCIRCLE+1xLWPOLYLINE(512pts,closed=True) com往返=3.208e-13 com解析=5.547e-16
+P3 惯性矩     beam I                   PASS   I=1666.6667 mm4
+P3 解析解     cantilever P=100         PASS   delta=0.776699 mm sigma=60.00 MPa
+P3 几何      beam solid               PASS   vol=40000.0 mm3 solids=1 bbox=[200,20,10] ss_vol=60000.0
+P4 网格      n=40x4x2                 PASS   nodes=615 elems=320 dof=1845
+P4 刚度      sym+rigid                PASS   asym=3.01e-17 rigid=1.23e-16
+P4 挠度      n=40x4x2                 PASS   delta=0.679061 mm  解析=0.776699  偏差=12.571%
+P4 网格      n=80x8x4                 PASS   nodes=3645 elems=2560 dof=10935
+P4 挠度      n=80x8x4                 PASS   delta=0.746666 mm  解析=0.776699  偏差=3.867%
+P4 网格      n=160x16x8               PASS   nodes=24633 elems=20480 dof=73899
+P4 挠度      n=160x16x8               PASS   delta=0.766137 mm  解析=0.776699  偏差=1.360%
+P4 收敛      三档偏差                     PASS   单调=True 最密档偏差=1.360%
+P4 交叉      cantilever               PASS   max_dev=1.360% (20点全段, 以尖端挠度归一)
+P5 建模      bracket                  PASS   vol=82881.90 mm3 solids=1 bbox=[60.0, 100.0, 80.0] mass=0.6506 kg
+P5 判据      强度 n=1.5                 PASS   strength n=3.917 vs 1.5 value=3.917 limit=1.5
+P5 判据      强度 FAIL反例                PASS   strength n=1.175 vs 1.5 value=1.175 limit=1.5 正确判 FAIL
+P5 判据      刚度 delta/L               PASS   stiffness delta=0.7767 <= L/250=0.8 value=0.7767 limit=0.8
+P5 判据      刚度 FAIL反例                PASS   stiffness delta=1 <= L/250=0.8 value=1 limit=0.8 正确判 FAIL
+P5 判据      屈曲 P_crit                PASS   buckling n=211.8 vs 2.0 value=211.8 limit=2
+P5 判据      屈曲 FAIL反例                PASS   buckling n=1.412 vs 2.0 value=1.412 limit=2 正确判 FAIL
+P5 判据      共振 避开                    PASS   resonance f1/f_exc=1.667 outside 1+/-0.15 value=1.667 limit=1.15
+P5 判据      共振 2倍频                   PASS   resonance f1/f_exc=2 outside 1+/-0.15 value=2 limit=1.15
+P5 判据      共振 FAIL反例                PASS   resonance f1/f_exc=1.067 outside 1+/-0.15 value=1.067 limit=1.15 正确判 FAIL
+P5 判据      质量                       PASS   mass 0.6506 <= 1 kg value=0.6506 limit=1
+P5 判据      质量 FAIL反例                PASS   mass 0.6506 <= 0.5 kg value=0.6506 limit=0.5 正确判 FAIL
+P5 FEM     简支梁                      FAIL   偏差超限 0.705 个百分点; 标准档(80x8x4) delta=0.154488 偏差=5.705% > 5%
+P5 FEM     简支梁                      INFO   精度档(160x16x8) 偏差=1.260% 收敛确认（参考行，不参与判定）
+P6.1 边界    非法设计变量                   PASS   抛 ValueError: design_bounds contains non-design keys ['L_base']; allowed DESIGN_VARS=['b', 'fillet_r', 'h', 't'], FIXED_VARS=['H', 'L', 'L_base', 'P', 'W', 'cols', 'hole_d', 'inset', 'rows', 'w'] must not be tuned
+P6 调参      初值不达标                    PASS   初始 mass=0.2505 kg n=0.5287 <1.5 正确判 FAIL
+P6 调参      收敛到 PASS                 PASS   iter=4 mass=0.5394 kg 判据=[('strength', 2.5591), ('stiffness', 0.2882)] 全部通过
+P6 调参      质量下降                     PASS   首个PASS mass=0.6098 kg 终值 mass=0.5394 kg 下降=11.53%
+P6 调参      KNOWN_LIM 闸门             PASS   空理由抛异常: known_limitation: reason must be a non-empty string
+P6 调参      迭代历史完整                   PASS   len(history)=5 每轮含 iter/params/mass/verdicts/action
+P6.1 边界    固定量不变                    PASS   H/W/L_base 全程=80/60/100 P=500.0 逐位不变 (5 轮)
+P6 交叉      竖板 FEM                   PASS   窄试样 delta_fem=0.837393 解析=0.864512 偏差=3.137%; 宽板差=6.236%; b/t=8(t=7.5) 宽板差=5.740% 模型局限=WARN

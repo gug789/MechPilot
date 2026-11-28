@@ -1,0 +1,1 @@
+"""MechPilot app package. Units: geometry mm, force N, stress MPa, displacement mm."""

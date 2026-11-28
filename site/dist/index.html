@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MechPilot</title>
+  <script type="module" crossorigin src="./assets/index-DhYMEsQS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BE1_ZG2g.css">
+</head>
+<body>
+  <div id="app">
+    <header id="topbar">
+      <span class="brand">MechPilot</span>
+      <label class="sel">零件族 <select id="family"></select></label>
+      <label class="sel">材质 <select id="material"></select></label>
+      <button id="selfcheck">selfcheck</button>
+      <button id="autotune">AUTO TUNE</button>
+      <button id="about">ABOUT</button>
+    </header>
+    <aside id="left"></aside>
+    <main id="viewport"></main>
+    <aside id="right">
+      <div class="metric"><span>volume mm³</span><b id="m-volume">—</b></div>
+      <div class="metric"><span>mass kg</span><b id="m-mass">—</b></div>
+      <div class="metric"><span>bbox mm</span><b id="m-bbox">—</b></div>
+      <div class="sc-title">selfcheck · 基准参数 (H80 W60 t10 L100 r5)</div>
+      <div id="selfcheck-out"></div>
+      <div class="sc-title">auto tune · 预计算回放</div>
+      <div id="tune">
+        <div id="tune-status">idle · 5 轮 × 600ms</div>
+        <svg id="tune-svg" viewBox="0 0 220 96" aria-label="m_all convergence curve"></svg>
+        <div id="tune-round"></div>
+        <div id="tune-end"></div>
+        <div class="tune-note">m_all = min(各判据 limit/actual)，由 Python 内核逐轮 verdict 重算</div>
+      </div>
+    </aside>
+    <footer id="bottom">params sha256 <span id="hash">--------</span><span id="kernel-note">力学求解在 Python 内核版完成（自研 Hex8），此页播放预计算过程。</span></footer>
+  </div>
+  <div id="about-overlay">
+    <div id="about-box">
+      <button id="about-close" aria-label="close">×</button>
+      <h3>几何验证链</h3>
+      <pre>STEP 往返体积误差        1.6e-15  (1.6e-13%)
+STL  往返体积误差        1.57e-5 (0.0016%)
+DXF  实体结构            4×CIRCLE + 1×LWPOLYLINE(512pts, closed)
+重心偏差                 解析 5.5e-16 mm；STEP 往返 3.2e-13 mm
+网格拓扑                 χ=-6, genus=4, watertight=True</pre>
+      <h3>求解器精度（悬臂梁 P=100N L=200mm b20 h10 Q235）</h3>
+      <pre>网格        节点    单元    δ_fem(mm)   偏差
+40×4×2      615     320     0.679061   12.571%
+80×8×4      3645    2560    0.746666   3.867%
+160×16×8    24633   20480   0.766137   1.360%
+解析解                       0.776699    —</pre>
+      <h3>已知局限（如实声明）</h3>
+      <pre>简支梁 80×8×4     偏差 5.705%  FAIL（未达 5% 阈值，系统主动报错）
+宽板 b/t=8 (t=7.5) 偏差 5.740%  反挠曲约束，理论上界 1/(1−ν²)=1.099
+收敛阶            未进渐进区，O(s²) 上界可用</pre>
+      <h3>关于</h3>
+      <pre>MechPilot · 机械零件设计副驾
+内核  Python 3.11 + build123d 0.13 + 自研 Hex8
+前端  three.js 0.160，几何实时生成 2ms
+复现  python -m app.selftest 全部数值可复现</pre>
+    </div>
+  </div>
+</body>
+</html>

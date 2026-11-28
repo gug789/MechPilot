@@ -1,0 +1,8 @@
+{"ts": 1795537213.988, "stage": "parse", "attempt": 1, "status": "PASS", "detail": "family=bracket params={'H': 80.0, 'W': 60.0, 't': 3.0, 'L_base': 100.0} material=Q235 load_N=500.0 inferred=['fillet_r']", "action": ""}
+{"ts": 1795537213.989, "stage": "model", "attempt": 1, "status": "REPAIR", "detail": "parameter 'fillet_r'=5 out of range [0, 2.5)", "action": "halve fillet_r 5 -> 2.5"}
+{"ts": 1795537213.989, "stage": "model", "attempt": 2, "status": "REPAIR", "detail": "parameter 'fillet_r'=2.5 out of range [0, 2.5)", "action": "halve fillet_r 2.5 -> 1.25"}
+{"ts": 1795537216.088, "stage": "model", "attempt": 3, "status": "PASS", "detail": "vol=31880.12 solids=1 genus=0 mismatch=0.000%", "action": ""}
+{"ts": 1795537216.223, "stage": "judge", "attempt": 5, "status": "PASS", "detail": "iters=4 mass 0.2503 -> 0.5392 kg verdicts=[('strength', 2.5591, True), ('stiffness', 0.2882, True), ('mass', 0.5392, True)]", "action": "auto_tune"}
+{"ts": 1795537218.392, "stage": "regate", "attempt": 1, "status": "PASS", "detail": "final design re-gated: vol=68686.52 genus=0 mismatch=0.000%", "action": ""}
+{"ts": 1795537219.625, "stage": "simulate", "attempt": 1, "status": "PASS", "detail": "delta_fem=0.837393 ana=0.864512 dev=3.137% mesh=64x16x6", "action": ""}
+{"ts": 1795537233.951, "stage": "export", "attempt": 1, "status": "PASS", "detail": "13 artifacts + manifest.json status=PASS", "action": ""}

@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node / frontend
+node_modules/
+.npm/
+.vite/
+
+# Local tools and generated runs
+.toolchain/
+tools/
+runs/
+shots/
+release/
+*.zip
+
+# Qoder / private site metadata
+.qoder/
+*.qoder.site
+
+# Local and commercial-software evidence
+site_closedloop/evidence_raw/
+site_closedloop/showcase_desktop.png
+site_closedloop/showcase_full.png
+*.sldprt
+*.sldasm
+*.dwg
+*.pdf
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

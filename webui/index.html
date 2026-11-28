@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MechPilot · 机械设计闭环工作台</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--tx:#e6edf3;--dim:#8b949e;
+--ok:#3fb950;--fail:#f85149;--warn:#d29922;--skip:#8b949e;--acc:#58a6ff;--rep:#bc8cff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);
+font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+header{padding:18px 28px;border-bottom:1px solid var(--line);display:flex;
+align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}
+header .sub{color:var(--dim);font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:22px 28px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--acc);letter-spacing:.5px}
+textarea{width:100%;min-height:74px;background:#0d1117;color:var(--tx);
+border:1px solid var(--line);border-radius:6px;padding:10px;font:14px/1.6 inherit;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:#0d1117;color:var(--dim);
+border-radius:14px;padding:3px 12px;font-size:12px;cursor:pointer}
+.chip:hover{color:var(--tx);border-color:var(--acc)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+button.run{background:#238636;border:1px solid #2ea043;color:#fff;border-radius:6px;
+padding:8px 22px;font-size:14px;cursor:pointer}
+button.run:disabled{opacity:.45;cursor:not-allowed}
+label.legs{color:var(--dim);font-size:13px;display:flex;gap:6px;align-items:center}
+select{background:#0d1117;color:var(--tx);border:1px solid var(--line);
+border-radius:6px;padding:6px 10px;font-size:13px;max-width:340px}
+.badge{display:inline-block;border-radius:4px;padding:1px 10px;font-size:12px;
+font-weight:600;border:1px solid}
+.b-PASS,.b-verified,.b-ok{color:var(--ok);border-color:var(--ok)}
+.b-FAIL,.b-LEG_FAIL,.b-deviation_fail,.b-solve_failed,.b-launch_failed,.b-verify_failed,.b-error{color:var(--fail);border-color:var(--fail)}
+.b-REPAIR{color:var(--rep);border-color:var(--rep)}
+.b-SKIPPED_DECLARED,.b-GEOMETRY_ONLY_DECLARED,.b-component_missing,.b-no_license,.b-skipped_declared,.b-no_sidecar{color:var(--warn);border-color:var(--warn)}
+.b-running{color:var(--acc);border-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:600;background:#0d1117}
+td.num{font-family:Consolas,monospace}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{border-left:2px solid var(--line);margin-left:8px;padding:4px 0 10px 16px;position:relative}
+.timeline li::before{content:"";position:absolute;left:-5px;top:10px;width:8px;height:8px;
+border-radius:50%;background:var(--dim)}
+.timeline li.s-PASS::before{background:var(--ok)}
+.timeline li.s-FAIL::before{background:var(--fail)}
+.timeline li.s-REPAIR::before{background:var(--rep)}
+.timeline li.s-SKIPPED_DECLARED::before{background:var(--warn)}
+.timeline .st{font-weight:600}
+.timeline .de{color:var(--dim);font-size:12px;font-family:Consolas,monospace;word-break:break-all}
+.timeline .ac{color:var(--rep);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.leg{border:1px solid var(--line);border-radius:6px;padding:12px}
+.leg h3{margin:0 0 6px;font-size:13px}
+.leg .kv{font-size:12px;color:var(--dim);font-family:Consolas,monospace;word-break:break-all}
+.note{color:var(--dim);font-size:12px}
+.warnbox{border:1px solid var(--warn);border-radius:6px;padding:8px 12px;
+color:var(--warn);font-size:12px;margin-top:8px}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.sha{font-family:Consolas,monospace;font-size:11px;color:var(--dim)}
+#banner{display:none}
+.spin{display:inline-block;width:10px;height:10px;border:2px solid var(--acc);
+border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{color:var(--dim);font-size:12px;padding:0 28px 30px;max-width:1180px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>MechPilot · 机械设计闭环工作台</h1>
+  <span class="sub">自然语言 → 参数化建模 → 判定/自愈 → 自研 FEM 交叉 → 导出 → SolidWorks / AutoCAD / Ansys / CalculiX 实机复核（本机运行）</span>
+</header>
+<main>
+  <div class="card">
+    <h2>需求输入</h2>
+    <textarea id="txt" placeholder="例：做一个 80×60×3 的 Q235 L 型支架，底座长 100，承受 500 N 载荷，安全系数 1.5，挠度不超过 0.32 mm，质量不超过 1 kg"></textarea>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <button class="run" id="go">运行闭环</button>
+      <label class="legs"><input type="checkbox" id="legs" checked> 桌面实机腿（SW / AutoCAD / Ansys / CalculiX）</label>
+      <select id="hist"><option value="">历史运行…</option></select>
+      <span id="banner"></span>
+    </div>
+  </div>
+
+  <div class="card" id="stagecard" style="display:none">
+    <h2>阶段时间线 <span class="note" id="taglbl"></span></h2>
+    <ul class="timeline" id="tl"></ul>
+  </div>
+
+  <div class="card" id="rescard" style="display:none">
+    <h2>判定与结果 <span id="statusbadge"></span></h2>
+    <div id="params" class="note"></div>
+    <table id="vt" style="margin-top:10px"></table>
+    <div class="grid" style="margin-top:14px">
+      <div class="leg" id="femcard"></div>
+      <div class="leg" id="tunecard"></div>
+    </div>
+    <div id="lims"></div>
+  </div>
+
+  <div class="card" id="legcard" style="display:none">
+    <h2>桌面实机复核腿</h2>
+    <div class="grid" id="legs3"></div>
+  </div>
+
+  <div class="card" id="dlcard" style="display:none">
+    <h2>成品下载（sha256 见 manifest）</h2>
+    <table id="dlt"></table>
+  </div>
+</main>
+<footer>单位约定 mm / N / MPa / kg。判定不软化：不过即 FAIL 并打印差值；缺组件记 SKIPPED_DECLARED 并写入 limitations。云端站点仅作证据展示，实机腿只在本机运行。</footer>
+<script>
+const EXAMPLES = [
+ ["L 型支架（调参闭环）","做一个 80×60×3 的 Q235 L 型支架，底座长 100，承受 500 N 载荷，安全系数 1.5，挠度不超过 0.32 mm，质量不超过 1 kg"],
+ ["安装底板（几何-only 声明）","做一个 200×120×8 的 Q235 安装底板，四角 4 个 M8 通孔，中心承受 500 N 垂直向下载荷，最大挠度不超过 0.5 mm。"],
+ ["悬臂梁（FEM 交叉）","做一个长 120 宽 20 高 10 的 Q235 悬臂梁，端部承受 200 N 载荷，安全系数 1.5"],
+ ["无族关键词（诚实 FAIL）","帮我做一个好看的东西"]
+];
+const $ = id => document.getElementById(id);
+let curTag = null, timer = null;
+const chips = $("chips");
+EXAMPLES.forEach(([name, sent]) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = name;
+  b.onclick = () => { $("txt").value = sent; };
+  chips.appendChild(b);
+});
+function badge(s){ return '<span class="badge b-'+s+'">'+s+'</span>'; }
+function fmt(x, n){ return (typeof x === "number") ? x.toFixed(n===undefined?4:n) : String(x); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+async function loadHistory(){
+  const r = await fetch("/api/runs").then(r=>r.json());
+  const sel = $("hist");
+  sel.innerHTML = '<option value="">历史运行…</option>' + r.runs.map(x =>
+    '<option value="'+x.tag+'">'+x.tag+' · '+x.family+' · '+x.status+'</option>').join("");
+}
+$("hist").onchange = async e => {
+  const tag = e.target.value;
+  if(!tag) return;
+  stopPoll(); curTag = tag;
+  const s = await fetch("/api/status?tag="+tag).then(r=>r.json());
+  render(s.stages, s.manifest || (s.result && s.result.manifest), tag);
+};
+$("go").onclick = async () => {
+  const text = $("txt").value.trim();
+  if(!text){ $("txt").focus(); return; }
+  $("go").disabled = true;
+  const r = await fetch("/api/run", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({text, legs: $("legs").checked})}).then(r=>r.json());
+  if(r.error){ showBanner('<span class="badge b-FAIL">'+esc(r.error)+'</span>'); $("go").disabled=false; return; }
+  curTag = r.tag;
+  showBanner('<span class="spin"></span>运行中 '+r.tag);
+  $("stagecard").style.display=""; $("rescard").style.display="none";
+  $("legcard").style.display="none"; $("dlcard").style.display="none";
+  timer = setInterval(poll, 1500); poll();
+};
+function stopPoll(){ if(timer){ clearInterval(timer); timer=null; } $("go").disabled=false; }
+function showBanner(html){ const b=$("banner"); b.style.display=""; b.innerHTML=html; }
+async function poll(){
+  const s = await fetch("/api/status?tag="+curTag).then(r=>r.json());
+  renderStages(s.stages);
+  if(s.state === "running"){ showBanner('<span class="spin"></span>运行中 '+curTag+'（'+s.stages.length+' 阶段）'); return; }
+  stopPoll();
+  if(s.state === "error"){ showBanner(badge("error")+' '+esc(s.error||"")); return; }
+  const m = s.result && s.result.manifest;
+  showBanner(badge(s.result ? s.result.status : "unknown")+' 完成 '+curTag);
+  render(s.stages, m, curTag);
+  loadHistory();
+}
+function renderStages(stages){
+  $("stagecard").style.display="";
+  $("taglbl").textContent = curTag || "";
+  $("tl").innerHTML = (stages||[]).map(e =>
+    '<li class="s-'+e.status+'"><span class="st">'+esc(e.stage)+' #'+e.attempt+'</span> '+
+    badge(e.status)+'<div class="de">'+esc(e.detail)+'</div>'+
+    (e.action?'<div class="ac">自愈动作：'+esc(e.action)+'</div>':'')+'</li>').join("");
+}
+function render(stages, m, tag){
+  renderStages(stages);
+  if(!m) return;
+  $("rescard").style.display="";
+  $("statusbadge").innerHTML = badge(m.status);
+  $("params").innerHTML = '族 <b>'+esc(m.family)+'</b> · 材料 '+esc(m.material)+
+    ' · 载荷 '+fmt(m.load_N,1)+' N · 参数 <span class="sha">'+esc(JSON.stringify(m.params))+'</span>'+
+    ' · 推断项 '+esc(JSON.stringify(m.inferred||[]));
+  const v = m.verdicts||[];
+  $("vt").innerHTML = v.length ? '<tr><th>判定项</th><th>实测</th><th>限值</th><th>结论</th></tr>'+
+    v.map(x=>'<tr><td>'+esc(x[0])+'</td><td class="num">'+fmt(x[2])+'</td><td class="num">'+fmt(x[3])+
+    '</td><td>'+badge(x[1]?"PASS":"FAIL")+'</td></tr>').join("")
+    : '<tr><td>无解析判定（见 limitations 声明）</td></tr>';
+  const f = m.fem;
+  $("femcard").innerHTML = '<h3>自研 Hex8 FEM 交叉</h3>' + (f ?
+    '<div class="kv">δ_fem='+fmt(f.delta_fem,6)+' mm<br>δ_解析='+fmt(f.delta_ana,6)+
+    ' mm<br>偏差='+fmt(f.dev*100,3)+'%（门 ≤5%）<br>网格 '+f.mesh.join("×")+' · P='+fmt(f.P_N,1)+' N</div>'
+    : '<div class="kv">未执行（见 limitations）</div>');
+  const h = m.tune_history||[];
+  $("tunecard").innerHTML = '<h3>auto_tune 调参轨迹</h3>' + (h.length ?
+    '<div class="kv">'+h.map((x,i)=>'#'+i+' t='+fmt(x.params.t,2)+' mass='+fmt(x.mass_kg,4)+
+    'kg '+(x.all_pass?'PASS':'FAIL')).join('<br>')+'</div>'
+    : '<div class="kv">一次通过，无需调参</div>');
+  $("lims").innerHTML = (m.limitations||[]).map(l =>
+    '<div class="warnbox">声明限制：'+esc(l.reason)+'<br>证据：'+esc(l.evidence)+
+    '<br>缓解：'+esc(l.mitigation)+'</div>').join("");
+  const legs = m.legs||{};
+  $("legcard").style.display = Object.keys(legs).length ? "" : "none";
+  $("legs3").innerHTML = ["sw","acad","ansys","calculix"].map(k => legCard(k, legs[k])).join("");
+  const files = m.files||{};
+  $("dlcard").style.display = Object.keys(files).length ? "" : "none";
+  $("dlt").innerHTML = '<tr><th>文件</th><th>字节</th><th>sha256</th><th>下载</th></tr>'+
+    Object.entries(files).map(([name,info]) =>
+      '<tr><td>'+esc(name)+'</td><td class="num">'+info.bytes+'</td><td class="sha">'+
+      info.sha256.slice(0,16)+'…</td><td><a href="/dl/'+tag+'/'+encodeURIComponent(name)+
+      '" download>下载</a></td></tr>').join("")+
+    '<tr><td>manifest.json</td><td class="num">—</td><td class="sha">全量证据</td><td><a href="/dl/'+
+    tag+'/manifest.json" download>下载</a></td></tr>';
+}
+function legCard(k, r){
+  const names = {sw:"SolidWorks 2025（COM）", acad:"AutoCAD（accoreconsole）", ansys:"Ansys MAPDL（batch）", calculix:"CalculiX + Gmsh（C3D10）"};
+  if(!r) return '<div class="leg"><h3>'+names[k]+'</h3><div class="kv">未运行</div></div>';
+  let kv = 'status='+esc(r.status);
+  if(k==="sw" && r.ok) kv += '<br>volume_dev='+fmt(r.volume_dev,12)+
+    '<br>drawing='+esc((r.drawing||{}).status||"-")+' views='+((r.drawing||{}).views??"-");
+  if(k==="sw" && !r.ok) kv += '<br>'+esc(r.detail||r.reason||"");
+  if(k==="acad" && r.ok) kv += '<br>entities before='+esc(JSON.stringify(r.entities_before))+
+    ' after='+esc(JSON.stringify(r.entities_after))+'<br>DWG '+esc(r.dwg_version||"");
+  if(k==="acad" && !r.ok) kv += '<br>'+esc(r.detail||r.reason||"");
+  if(k==="calculix"){
+    if(r.fem) kv += '<br>δ_tip='+fmt(r.fem.max_deformation_mm,6)+' mm vs 解析 '+
+      fmt(r.analytic.delta_mm,6)+' mm<br>σ积分点最大='+fmt(r.fem.max_von_mises_MPa,3)+
+      ' MPa vs 解析 '+fmt(r.analytic.sigma_max_MPa,3)+' MPa'+
+      '<br><span style="color:var(--warn)">参考行，不参与判定</span> 应力未做表面外推';
+    if(r.deviation) kv += '<br>位移偏差='+fmt(r.deviation.deflection*100,3)+'%（门 ≤5%）';
+    if(r.mesh) kv += '<br>'+esc(r.mesh.element)+' 节点 '+r.mesh.nodes+' 单元 '+r.mesh.elems+
+      ' 网格尺寸 '+r.mesh.size_mm+' mm'+(r.mesh_refined?'（已细化一次）':'');
+    if(!r.ok && !r.fem) kv += '<br>'+esc(r.reason||r.detail||"");
+  }
+  if(k==="ansys"){
+    if(r.fem) kv += '<br>δ_tip平均='+fmt(r.fem.tip_delta_mm,6)+' mm vs 解析 '+
+      fmt(r.analytic.delta_mm,6)+' mm<br>σ_跨中表面='+fmt(r.fem.sigma_probe_MPa,3)+' MPa vs 解析 '+
+      fmt(r.analytic.sigma_mid_MPa,3)+' MPa'+
+      (r.mesh_refined?'<br>网格自愈：64×16×6 → 128×32×12':'')+
+      (r.mesh&&r.mesh.hex?'<br>SOLID185 六面体 '+r.mesh.hex.join('×'):'')+
+      '<br><span style="color:var(--warn)">参考行，不参与判定</span> 固定角 max SEQV='+
+      fmt(r.fem.max_von_mises_MPa,3)+' MPa（约束奇异）';
+    if(r.deviation) kv += '<br>偏差 δ='+fmt(r.deviation.deflection*100,3)+'% σ='+
+      fmt(r.deviation.von_mises*100,3)+'%（门 ≤5%）';
+    if(r.mesh) kv += '<br>网格 节点 '+r.mesh.nodes+' 单元 '+r.mesh.elems;
+    if(r.part_reference && r.part_reference.fem) kv += '<br><span style="color:var(--warn)">参考行，不参与判定</span> 零件3D(SOLID185'+
+      (r.part_reference.mesh&&r.part_reference.mesh.fillet?'，参考网格省略圆角':'')+'): δ='+
+      fmt(r.part_reference.fem.max_deformation_mm,6)+' mm / 核梁理论 '+
+      fmt(r.part_reference.kernel.delta_mm,6)+' mm，偏差 '+
+      fmt(r.part_reference.deviation.deflection*100,2)+'%';
+    if(!r.ok && !r.fem) kv += '<br>'+esc(r.reason||r.detail||"");
+  }
+  return '<div class="leg"><h3>'+names[k]+' '+badge(r.ok?"verified":r.status)+
+    '</h3><div class="kv">'+kv+'</div></div>';
+}
+loadHistory();
+</script>
+</body>
+</html>
